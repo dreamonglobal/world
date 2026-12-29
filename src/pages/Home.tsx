@@ -125,8 +125,8 @@ export function Home() {
         className="wrap grid items-center gap-10 py-16 lg:grid-cols-2 lg:gap-20 lg:py-24"
       >
         <img
-          alt="Dream On volunteers serving children outdoors"
-          src="/images/outreach-team.webp"
+          alt="Dream On co-founders Jordan Powell and Ben Swartz wearing flower garlands in Karachi, Pakistan"
+          src="/images/dream-on-founders.webp"
           loading="lazy"
           className="aspect-[3/2] w-full rounded-2xl object-cover"
         />
