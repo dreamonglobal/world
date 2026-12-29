@@ -1,177 +1,222 @@
-import React, { useState } from 'react';
-import { Heart, CreditCard, Wallet } from 'lucide-react';
-import { PayPalButtons } from '@paypal/react-paypal-js';
-import type { CreateOrderActions, CreateOrderData, CreateSubscriptionActions, OnApproveActions, OnApproveData } from '@paypal/paypal-js';
+import { Component, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { PayPalButtons, PayPalScriptProvider, usePayPalScriptReducer } from '@paypal/react-paypal-js';
+import { giftAmount, monthlyPlans } from '../utils/gifts';
 
-export const Donate = () => {
-  const [selectedAmount, setSelectedAmount] = useState<number | null>(null);
-  const [customAmount, setCustomAmount] = useState<string>('');
-  const [isMonthly, setIsMonthly] = useState(false);
+const options = {
+  clientId: 'Ac00x0zRyN1kl1H-8Im6Xue2kdGHsVXkDfORzEOGV0DxUzaMv8ui1TfBCmTjI2Z6ohWnO3JQnTZT__2P',
+  currency: 'USD',
+};
 
-  const handleAmountSelect = (amount: number) => {
-    setSelectedAmount(amount);
-    setCustomAmount('');
-  };
+function Unavailable() {
+  return (
+    <p role="alert" className="text-red-300">
+      PayPal is unavailable. Please use the mailing address below or{' '}
+      <Link className="underline" to="/contact">
+        contact us
+      </Link>
+      .
+    </p>
+  );
+}
 
-  const handleCustomAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setCustomAmount(e.target.value);
-    setSelectedAmount(null);
-  };
+class CheckoutBoundary extends Component<{ children: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? <Unavailable /> : this.props.children;
+  }
+}
 
-  const getCurrentAmount = () => {
-    if (customAmount) return Number(customAmount);
-    if (selectedAmount) return selectedAmount;
-    return 0;
-  };
-
-  const getPlanId = () => {
-    switch (selectedAmount) {
-      case 10:
-        return "P-7A7655419A920350MNBBQ2LY";
-      case 25:
-        return "P-6CH42287G5836352CNBBQ3FI";
-      case 50:
-        return "P-58C237025P0490838NBBQ4DI";
-      case 100:
-        return "P-2BE1995355362082ANBBQ4ZI"
-      case 200:
-        return "P-8US7059055961053YNBBQ5DY"
-      case 500:
-        return "P-32R44795XV328891SNBBRGOA"
-      default:
-        return "P-2BE1995355362082ANBBQ4ZI";
-    }
-  };
+function Checkout({
+  amount,
+  planId,
+  onComplete,
+}: {
+  amount: string;
+  planId?: string;
+  onComplete: () => void;
+}) {
+  const [{ isRejected, isResolved }] = usePayPalScriptReducer();
+  const [error, setError] = useState(false);
+  if (isRejected) return <Unavailable />;
+  if (!isResolved) return <p role="status">Loading PayPal…</p>;
 
   return (
-    <div className="min-h-screen bg-black text-white pt-24">
-      <div className="container mx-auto px-4">
-        <div className="max-w-3xl mx-auto">
-          <div className="text-center mb-12">
-            <Heart className="w-12 h-12 text-red-500 mx-auto mb-6" />
-            <h1 className="text-4xl font-bold mb-4">Support Our Mission</h1>
-            <p className="text-xl text-zinc-400">
-              Your generosity helps us continue building hope and transforming lives around the world.
-              <br />
-              <br />
+    <>
+      <PayPalButtons
+        style={{ layout: 'vertical', shape: 'pill' }}
+        createOrder={
+          planId
+            ? undefined
+            : (_, actions) =>
+                actions.order.create({
+                  intent: 'CAPTURE',
+                  purchase_units: [{ amount: { currency_code: 'USD', value: amount } }],
+                })
+        }
+        createSubscription={
+          planId ? (_, actions) => actions.subscription.create({ plan_id: planId }) : undefined
+        }
+        onApprove={async (data, actions) => {
+          const confirmed = planId
+            ? Boolean(data.subscriptionID)
+            : (await actions.order?.capture())?.status === 'COMPLETED';
+          if (confirmed) onComplete();
+          else setError(true);
+        }}
+        onError={() => setError(true)}
+      >
+        <Unavailable />
+      </PayPalButtons>
+      {error && (
+        <p role="alert" className="text-red-300">
+          We couldn’t confirm your gift. Please check your PayPal activity before trying again or{' '}
+          <Link className="underline" to="/contact">
+            contact us
+          </Link>
+          .
+        </p>
+      )}
+    </>
+  );
+}
 
-              You can mail a check to:
-              <br />
-              <br />
-              Dream On: Global
-              <br />
-              830 Glynwood Road
-              <br />
-              Wapakoneta, Ohio 45895
+export default function Donate() {
+  const [monthly, setMonthly] = useState(false);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [custom, setCustom] = useState('');
+  const [complete, setComplete] = useState(false);
+  const planId = monthly && selected ? monthlyPlans.get(selected) : undefined;
+  const amount = giftAmount(selected?.toString() ?? custom);
+  const amounts = monthly ? [...monthlyPlans.keys()] : [25, 50, 100];
+
+  return (
+    <div className="wrap page">
+      <div className="mx-auto max-w-xl">
+        <h1 className="page-title">Support our mission</h1>
+        <p className="intro">
+          Your gift supports local outreach, mission trips and international evangelism.
+        </p>
+        {complete ? (
+          <section className="rounded-2xl bg-zinc-900 p-6" role="status">
+            <h2 className="text-2xl font-bold">Thank you for giving!</h2>
+            <p className="mt-3">
+              PayPal confirmed your {monthly ? 'monthly gift' : 'one-time donation'}. You can find the
+              details in your PayPal account.
             </p>
-          </div>
-
-          <div className="grid gap-6">
-            <div className="bg-zinc-900 rounded-xl p-8">
-              <div className="flex items-start gap-4">
-                <CreditCard className="w-6 h-6 text-red-500" />
-                <div className="w-full">
-                  <h3 className="text-xl font-semibold mb-2">One-Time Gift</h3>
-                  <p className="text-zinc-400 mb-6">
-                    Make an immediate impact with a one-time donation to support our global initiatives.
-                  </p>
-                  <div className="grid grid-cols-3 gap-4 mb-6">
-                    {[25, 50, 100].map((amount) => (
-                      <button
-                        key={amount}
-                        onClick={() => handleAmountSelect(amount)}
-                        className={`${
-                          selectedAmount === amount ? 'bg-red-500' : 'bg-zinc-800 hover:bg-zinc-700'
-                        } text-white py-3 rounded-lg transition`}
-                      >
-                        ${amount}
-                      </button>
-                    ))}
-                  </div>
+          </section>
+        ) : (
+          <div className="rounded-2xl bg-zinc-900 p-4 sm:p-8">
+            <fieldset className="mb-6">
+              <legend className="mb-3 text-lg font-semibold">How often would you like to give?</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {[false, true].map((recurring) => (
+                  <button
+                    key={String(recurring)}
+                    aria-pressed={monthly === recurring}
+                    className="rounded-lg bg-zinc-800 px-2 py-3 font-semibold hover:bg-zinc-700 aria-pressed:bg-white aria-pressed:text-black"
+                    onClick={() => {
+                      if (monthly === recurring) return;
+                      setMonthly(recurring);
+                      setSelected(null);
+                      setCustom('');
+                    }}
+                  >
+                    {recurring ? 'Monthly' : 'One time'}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend className="mb-3 text-lg font-semibold">Choose an amount in USD</legend>
+              <div className="grid grid-cols-3 gap-2">
+                {amounts.map((value) => (
+                  <button
+                    key={value}
+                    aria-pressed={selected === value}
+                    className="rounded-lg border border-zinc-500 px-1 py-3 font-bold hover:border-white aria-pressed:bg-red-600 aria-pressed:border-red-600"
+                    onClick={() => {
+                      setSelected(value);
+                      setCustom('');
+                    }}
+                  >
+                    ${value}
+                  </button>
+                ))}
+              </div>
+              {!monthly && (
+                <div className="mt-4">
+                  <label className="mb-2 block text-zinc-300" htmlFor="custom">
+                    Other amount ($)
+                  </label>
                   <input
-                    type="number"
-                    placeholder="Custom Amount"
-                    value={customAmount}
-                    onChange={handleCustomAmountChange}
-                    className="w-full bg-zinc-800 border border-zinc-700 rounded-lg px-4 py-3 mb-4"
-                    min="1"
+                    id="custom"
+                    type="text"
+                    inputMode="decimal"
+                    value={custom}
+                    className="field"
+                    aria-invalid={Boolean(custom && !amount)}
+                    aria-describedby="amount-feedback"
+                    onChange={(event) => {
+                      setCustom(event.target.value);
+                      setSelected(null);
+                    }}
                   />
-                  <div className="mt-6">
-                    <PayPalButtons
-                      style={{ layout: "horizontal" }}
-                      createOrder={(_data: CreateOrderData, actions: CreateOrderActions) => {
-                        return actions.order.create({
-                          intent: "CAPTURE",
-                          purchase_units: [
-                            {
-                              amount: {
-                                currency_code: "USD",
-                                value: getCurrentAmount().toString(),
-                              },
-                            },
-                          ],
-                        });
-                      }}
-                      onApprove={async (_data: OnApproveData, actions: OnApproveActions) => {
-                        if (!actions.order) return;
-                        const details = await actions.order.capture();
-                        alert("Transaction completed by " + (details.payer?.name?.given_name ?? "Donor"));
-                      }}
-                    />
-                  </div>
                 </div>
-              </div>
-            </div>
-
-            <div className="bg-zinc-900 rounded-xl p-8">
-              <div className="flex items-start gap-4">
-                <Wallet className="w-6 h-6 text-red-500" />
-                <div className="w-full">
-                  <h3 className="text-xl font-semibold mb-2">Monthly Partnership</h3>
-                  <p className="text-zinc-400 mb-6">
-                    Join our monthly giving program to provide sustained support for our ongoing missions.
-                  </p>
-                  <div className="grid grid-cols-3 gap-4 mb-6">
-                    {[10, 25, 50, 100, 200, 500].map((amount) => (
-                      <button
-                        key={amount}
-                        onClick={() => {
-                          handleAmountSelect(amount);
-                          setIsMonthly(true);
-                        }}
-                        className={`${
-                          selectedAmount === amount && isMonthly ? 'bg-red-500' : 'bg-zinc-800 hover:bg-zinc-700'
-                        } text-white py-3 rounded-lg transition`}
-                      >
-                        ${amount}/mo
-                      </button>
-                    ))}
-                  </div>
-                  <div className="mt-6">
-                    <PayPalButtons
-                      style={{ layout: "horizontal" }}
-                      createSubscription={(_data: Record<string, unknown>, actions: CreateSubscriptionActions) => {
-                        return actions.subscription.create({
-                          plan_id: getPlanId()
-                        });
-                      }}
-                      onApprove={async (data: OnApproveData) => {
-                        alert("You have successfully created subscription " + (data.subscriptionID ?? "(no ID returned)"));
-                      }}
+              )}
+            </fieldset>
+            <p role="status" id="amount-feedback" className="mt-5 font-semibold">
+              {amount && (!monthly || planId)
+                ? `${monthly ? 'Monthly gift' : 'One-time gift'} of $${amount}${monthly ? ' per month' : ''}`
+                : custom
+                  ? 'Enter at least $1 with up to two decimal places.'
+                  : 'Select an amount to continue to PayPal.'}
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-300">
+              Since January 1, 2023, Dream On has retained 5% of each transaction for operating costs.
+            </p>
+            {amount && (!monthly || planId) && (
+              <div className="mt-5">
+                <CheckoutBoundary key={monthly ? 'monthly' : 'once'}>
+                  <PayPalScriptProvider
+                    options={{
+                      ...options,
+                      intent: monthly ? 'subscription' : 'capture',
+                      vault: monthly,
+                      dataNamespace: monthly ? 'paypalMonthly' : 'paypalOnce',
+                    }}
+                  >
+                    <Checkout
+                      key={amount}
+                      amount={amount}
+                      planId={planId}
+                      onComplete={() => setComplete(true)}
                     />
-                  </div>
-                </div>
+                  </PayPalScriptProvider>
+                </CheckoutBoundary>
               </div>
-            </div>
+            )}
           </div>
-
-          <div className="mt-12 text-center text-sm text-zinc-400">
-            <p>Your donation is tax-deductible to the extent allowed by law.</p>
-            <p>Dream On World is a registered 501(c)(3) nonprofit organization.</p>
-            <p className='mt-4'>Your generosity changes communities, generations, and nations. We want you to know there are currently 3 primary giving lanes Dream On uses donations: local outreach, mission trips, and mass international evangelism. Effective January 1, 2023, 5% of all transactions are retained for operational costs. Our vision is that all ministry overhead would be covered, so that 100% of giving would go straight to the front lines of the vision.</p>
-          </div>
-        </div>
+        )}
+        <h2 className="mt-10 text-2xl font-bold">Give by mail</h2>
+        <p className="mt-3 text-zinc-300">
+          Please make checks payable to Dream On: Global and mail them to
+        </p>
+        <address className="mt-4 not-italic">
+          Dream On: Global
+          <br />
+          830 Glynwood Road
+          <br />
+          Wapakoneta, Ohio 45895
+        </address>
+        <p className="mt-8 text-sm text-zinc-400">
+          Dream On World is a registered 501(c)(3) nonprofit. Your donation is tax-deductible to the
+          extent allowed by law.
+        </p>
       </div>
     </div>
   );
-};
+}

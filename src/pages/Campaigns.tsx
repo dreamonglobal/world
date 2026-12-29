@@ -1,47 +1,85 @@
-import { useEffect, useState } from 'react';
-import { getAllCampaigns } from '../utils/getAllCampaigns';
-import { Campaign } from '../types/campaign';
-import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
+import { CampaignCards, CampaignProgress } from '../components/CampaignCards';
+import { campaigns } from '../campaigns';
+import { NotFound } from './NotFound';
 
-export const Campaigns = () => {
-  const [campaigns, setCampaigns] = useState<Campaign[]>([]);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    getAllCampaigns().then(setCampaigns);
-  }, []);
-
+export function Campaigns() {
   return (
-    <div className="min-h-screen bg-black text-white pt-24">
-      <div className="container mx-auto px-4">
-        <h1 className="text-5xl font-bold mb-12 text-center">Our Campaigns</h1>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {campaigns.map(campaign => (
-            <article
-              key={campaign.id}
-              className="bg-zinc-900 rounded-lg overflow-hidden hover:transform hover:scale-105 transition-transform cursor-pointer"
-              onClick={() => navigate(`/campaigns/${campaign.slug}`)}
-              tabIndex={0}
-              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') navigate(`/campaigns/${campaign.slug}`); }}
-              aria-label={`View details for ${campaign.title}`}
-            >
-              <img 
-                src={campaign.image} 
-                alt={campaign.title} 
-                className="w-full h-48 object-cover"
-              />
-              <div className="p-6">
-                <h2 className="text-xl font-bold mb-3">{campaign.title}</h2>
-                <p className="text-zinc-400 mb-4">{campaign.description}</p>
-                <div className="w-full bg-zinc-800 h-2 rounded-full mt-2 mb-2">
-                  <div className="bg-white h-full rounded-full" style={{ width: `${campaign.progress * 100}%` }}></div>
-                </div>
-                <div className="text-xs text-zinc-400">{campaign.current} / {campaign.goal}</div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
+    <div className="wrap page">
+      <h1 className="page-title">Our Campaigns</h1>
+      <p className="intro">
+        See what local churches and Dream On teams have built together and how far we’ve come toward each
+        goal.
+      </p>
+      <CampaignCards />
     </div>
   );
-}; 
+}
+
+export function CampaignDetails() {
+  const { slug } = useParams();
+  const campaign = campaigns.find((item) => item.slug === slug);
+  if (!campaign) return <NotFound />;
+
+  return (
+    <div className="wrap page">
+      <Link className="text-link mb-8" to="/campaigns">
+        <ArrowLeft size={18} /> All campaigns
+      </Link>
+      <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <img
+          className="aspect-[4/3] w-full rounded-2xl object-cover"
+          src={campaign.image}
+          alt={campaign.alt}
+        />
+        <div>
+          <h1 className="page-title">{campaign.title}</h1>
+          <p className="intro">{campaign.description}</p>
+          <CampaignProgress campaign={campaign} />
+          <p className="my-7 text-zinc-300">
+            Estimated cost per {campaign.unit}{' '}
+            <strong className="ml-1 text-white">{campaign.cost}</strong>
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <Link className="btn-primary" to="/donate">
+              Donate to Dream On
+            </Link>
+            <Link className="btn-outline" to={`/contact?topic=${campaign.slug}`}>
+              Ask about this campaign
+            </Link>
+          </div>
+        </div>
+      </div>
+      <section className="mx-auto mt-16 max-w-2xl">
+        <h2 className="section-title">{campaign.heading}</h2>
+        <p className="my-5 text-lg leading-relaxed text-zinc-300">{campaign.story}</p>
+        <Link className="text-link" to={campaign.related}>
+          {campaign.relatedTitle} <ArrowRight size={18} />
+        </Link>
+      </section>
+      {campaign.slug === 'people' && (
+        <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3">
+          <img
+            className="aspect-square w-full rounded-xl object-cover"
+            src="/images/worship.webp"
+            loading="lazy"
+            alt="A man with his hands raised in worship"
+          />
+          <img
+            className="aspect-square w-full rounded-xl object-cover"
+            src="/images/service.webp"
+            loading="lazy"
+            alt="A speaker leading a church service"
+          />
+          <img
+            className="col-span-2 aspect-[2/1] w-full rounded-xl object-cover sm:col-span-1 sm:aspect-square"
+            src="/images/crowd.webp"
+            loading="lazy"
+            alt="An evening crowd holding lights overhead"
+          />
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,9 +1,10 @@
 ---
 id: 2
 title: "Hope in Honduras: How Dream On Is Transforming Lives Through Missions"
-date: "November 2018"
+date: "2018-11"
 category: "Honduras"
 image: "/hope-in-honduras.jpg"
+summary: "From pizza parties to worship nights, see how Dream On teams partnered with pastors and families in Honduras."
 ---
 
 Since the very beginning, Dream On has carried a deep passion for seeing lives changed around the world. Nowhere has that passion been more evident than in Honduras, where our mission trips have become a cornerstone of our outreach—and a testament to what happens when faith and purpose collide.
@@ -16,11 +17,11 @@ But the work doesn’t stop there. Each trip includes intentional acts of servic
 
 What makes these trips truly powerful is not just what happens on the ground—but what happens in the hearts of everyone involved. Our teams return transformed, full of stories that reflect the faithfulness of God and the resilience of the people we serve.
 
-### Be Part of the Story
+## Be Part of the Story
 
 Honduras is just one part of our global mission, but the need continues to grow. You can be a part of it—whether by joining a future trip, praying for our teams, or helping fund the mission.
 
-- [Sign up for a mission trip](https://dreamon.gomethod.app/!/#%2Ftrips)
+- [Check mission trip dates](/missions)
 - [Make a financial contribution](/donate)
 
 We go because we believe in the dream God has placed in every heart. And in Honduras, we’ve seen those dreams come alive.

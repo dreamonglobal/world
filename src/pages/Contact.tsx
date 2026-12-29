@@ -1,30 +1,36 @@
 import React, { useState } from 'react';
 import { Send, Mail } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { campaigns } from '../campaigns';
 import emailjs from 'emailjs-com';
 
 export const Contact = () => {
+  const [params] = useSearchParams();
+  const topic = params.get('topic');
+  const campaign = campaigns.find((item) => item.slug === topic);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    subject: '',
-    message: ''
+    subject: topic === 'missions' ? 'Future mission trips' : (campaign?.title ?? ''),
+    message: '',
   });
-  const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus('idle');
+    if (status === 'sending') return;
+    setStatus('sending');
     try {
       await emailjs.send(
-        'service_vean38o', // replace with your EmailJS service ID
-        'template_dwruslz', // replace with your EmailJS template ID
+        'service_vean38o',
+        'template_dwruslz',
         {
           from_name: formData.name,
           from_email: formData.email,
           subject: formData.subject,
           message: formData.message,
         },
-        'ELu74JndWaqVnb15i' // replace with your EmailJS public key
+        'ELu74JndWaqVnb15i',
       );
       setStatus('success');
       setFormData({ name: '', email: '', subject: '', message: '' });
@@ -34,94 +40,103 @@ export const Contact = () => {
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setStatus('idle');
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
   };
 
   return (
-    <div className="min-h-screen bg-black text-white pt-24">
-      <div className="container mx-auto px-4">
+    <div className="page wrap">
+      <div className="mx-auto">
         <div className="max-w-2xl mx-auto">
-          <h1 className="text-4xl font-bold mb-8">Contact Us</h1>
-          <p className="text-zinc-400 mb-8">
+          <h1 className="page-title mb-5">Contact Us</h1>
+          <p className="intro">
             Have questions about our initiatives or want to get involved? We'd love to hear from you.
           </p>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label htmlFor="name" className="block text-sm font-medium mb-2">
-                Name
-              </label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-red-500"
-                required
-              />
-            </div>
+          <form onSubmit={handleSubmit}>
+            <fieldset disabled={status === 'sending'} className="space-y-6">
+              <div>
+                <label htmlFor="name" className="block text-sm font-medium mb-2">
+                  Name
+                </label>
+                <input
+                  type="text"
+                  id="name"
+                  name="name"
+                  autoComplete="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  className="field"
+                  required
+                />
+              </div>
 
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium mb-2">
-                Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-red-500"
-                required
-              />
-            </div>
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium mb-2">
+                  Email
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  autoComplete="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  className="field"
+                  required
+                />
+              </div>
 
-            <div>
-              <label htmlFor="subject" className="block text-sm font-medium mb-2">
-                Subject
-              </label>
-              <input
-                type="text"
-                id="subject"
-                name="subject"
-                value={formData.subject}
-                onChange={handleChange}
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-red-500"
-                required
-              />
-            </div>
+              <div>
+                <label htmlFor="subject" className="block text-sm font-medium mb-2">
+                  Subject
+                </label>
+                <input
+                  type="text"
+                  id="subject"
+                  name="subject"
+                  value={formData.subject}
+                  onChange={handleChange}
+                  className="field"
+                  required
+                />
+              </div>
 
-            <div>
-              <label htmlFor="message" className="block text-sm font-medium mb-2">
-                Message
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                value={formData.message}
-                onChange={handleChange}
-                rows={6}
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-red-500"
-                required
-              ></textarea>
-            </div>
-
-            <button
-              type="submit"
-              className="w-full bg-gradient-to-r from-red-500 to-pink-500 text-white px-6 py-3 rounded-lg text-sm font-semibold hover:from-red-600 hover:to-pink-600 transition flex items-center justify-center gap-2"
-            >
+              <div>
+                <label htmlFor="message" className="block text-sm font-medium mb-2">
+                  Message
+                </label>
+                <textarea
+                  id="message"
+                  name="message"
+                  value={formData.message}
+                  onChange={handleChange}
+                  rows={6}
+                  className="field"
+                  required
+                ></textarea>
+              </div>
+            </fieldset>
+            <button type="submit" disabled={status === 'sending'} className="btn-primary w-full mt-6">
               <Send className="w-4 h-4" />
-              Send Message
+              {status === 'sending' ? 'Sending…' : 'Send message'}
             </button>
             {status === 'success' && (
-              <p className="text-green-500 text-center mt-4">Message sent successfully!</p>
+              <p role="status" className="text-green-400 text-center mt-4">
+                Message sent successfully!
+              </p>
             )}
             {status === 'error' && (
-              <p className="text-red-500 text-center mt-4">There was an error sending your message. Please try again later.</p>
+              <p role="alert" className="text-red-400 text-center mt-4">
+                We couldn’t send your message. Please try again or email{' '}
+                <a className="underline" href="mailto:board@dreamon.world">
+                  board@dreamon.world
+                </a>
+                .
+              </p>
             )}
           </form>
 
@@ -130,10 +145,7 @@ export const Contact = () => {
             <p className="text-zinc-400 mb-4">
               Have questions or want to reach out to our Board of Directors directly?
             </p>
-            <a 
-              href="mailto:board@dreamon.world" 
-              className="inline-flex items-center gap-2 text-red-500 hover:text-red-400 transition"
-            >
+            <a href="mailto:board@dreamon.world" className="text-link">
               <Mail className="w-5 h-5" />
               board@dreamon.world
             </a>

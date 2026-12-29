@@ -47,6 +47,7 @@
       "{workspaceRoot}/.github/workflows/pr.yml"
     ],
     "default": [
+      "{projectRoot}/**/*",
       "sharedGlobals"
     ]
   }
