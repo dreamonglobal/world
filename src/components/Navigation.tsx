@@ -1,69 +1,77 @@
-import { Link, useLocation } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Heart, Menu, X } from 'lucide-react';
 import { Logo } from './Logo';
-import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
 
-export const Navigation = () => {
-  const location = useLocation();
-  const [mobileOpen, setMobileOpen] = useState(false);
+const links = [
+  ['/', 'Home'],
+  ['/missions', 'Missions'],
+  ['/campaigns', 'Campaigns'],
+  ['/blog', 'Blog'],
+  ['/contact', 'Contact Us'],
+];
 
-  const getLinkClass = (path: string) => {
-    const isActive = location.pathname === path;
-    return `${isActive ? 'text-red-500' : 'text-white'} hover:text-gray-200 transition`;
-  };
+export function Navigation() {
+  const { pathname } = useLocation();
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   return (
-    <nav className="absolute top-0 left-0 right-0 z-10 py-6">
-      <div className="container mx-auto px-4 flex items-center justify-between">
+    <header
+      className={
+        pathname === '/' ? 'absolute inset-x-0 top-0 z-20' : 'relative z-20 border-b border-white/10'
+      }
+    >
+      <nav
+        aria-label="Main"
+        className="wrap flex min-h-20 items-center justify-between gap-4 py-4 md:py-5"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        }}
+        onKeyDown={(event) => {
+          if (open && event.key === 'Escape') {
+            setOpen(false);
+            toggle.current?.focus();
+          }
+        }}
+      >
         <Logo />
-        {/* Desktop Menu */}
-        <div className="hidden md:flex items-center gap-6">
-          <Link 
-            to="/" 
-            className={`${getLinkClass('/')} hidden md:inline`}
-          >
-            Home
+        <div className="ml-auto flex items-center gap-3 md:order-last md:ml-4">
+          <Link to="/donate" className="btn-primary min-h-11 px-5 py-2" onClick={() => setOpen(false)}>
+            <Heart size={17} aria-hidden="true" /> Donate
           </Link>
-          <Link to="/missions" className={getLinkClass('/missions')}>Missions</Link>
-          <Link to="/campaigns" className={getLinkClass('/campaigns')}>Campaigns</Link>
-          <Link to="/blog" className={getLinkClass('/blog')}>Blog</Link>
-          <div className="flex items-center gap-4">
-            <Link 
-              to="/donate"
-              className="bg-gradient-to-r from-red-500 to-pink-500 text-white px-6 py-2 rounded-full text-sm font-semibold hover:from-red-600 hover:to-pink-600 transition shadow-lg"
-            >
-              Donate
-            </Link>
-            <Link 
-              to="/contact"
-              className="bg-white text-black px-6 py-2 rounded-full text-sm font-semibold hover:bg-opacity-90 transition"
-            >
-              Contact Us
-            </Link>
-          </div>
+          <button
+            ref={toggle}
+            type="button"
+            className="grid size-11 place-items-center md:hidden"
+            onClick={() => setOpen(!open)}
+            aria-controls="navigation-links"
+            aria-expanded={open}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+          >
+            {open ? <X size={28} /> : <Menu size={28} />}
+          </button>
         </div>
-        {/* Hamburger Icon */}
-        <button
-          className="md:hidden text-white focus:outline-none"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+        <div
+          id="navigation-links"
+          className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-full max-h-[65dvh] flex-col overflow-auto bg-zinc-950 px-5 py-4 shadow-xl md:static md:ml-auto md:flex md:max-h-none md:flex-row md:gap-5 md:overflow-visible md:bg-transparent md:p-0 md:shadow-none lg:gap-9`}
         >
-          {mobileOpen ? <X className="w-8 h-8" /> : <Menu className="w-8 h-8" />}
-        </button>
-      </div>
-      {/* Mobile Menu */}
-      {mobileOpen && (
-        <div className="md:hidden absolute top-full left-0 right-0 bg-zinc-900 shadow-lg py-6 z-20 animate-fade-in">
-          <div className="container mx-auto px-4 flex flex-col gap-6">
-            <Link to="/" className={getLinkClass('/')} onClick={() => setMobileOpen(false)}>Home</Link>
-            <Link to="/missions" className={getLinkClass('/missions')} onClick={() => setMobileOpen(false)}>Missions</Link>
-            <Link to="/campaigns" className={getLinkClass('/campaigns')} onClick={() => setMobileOpen(false)}>Campaigns</Link>
-            <Link to="/blog" className={getLinkClass('/blog')} onClick={() => setMobileOpen(false)}>Blog</Link>
-            <Link to="/donate" className="bg-gradient-to-r from-red-500 to-pink-500 text-white px-6 py-2 rounded-full text-sm font-semibold hover:from-red-600 hover:to-pink-600 transition shadow-lg" onClick={() => setMobileOpen(false)}>Donate</Link>
-            <Link to="/contact" className="bg-white text-black px-6 py-2 rounded-full text-sm font-semibold hover:bg-opacity-90 transition" onClick={() => setMobileOpen(false)}>Contact Us</Link>
-          </div>
+          {links.map(([path, label]) => (
+            <NavLink
+              key={path}
+              to={path}
+              onClick={() => setOpen(false)}
+              className="py-3 font-semibold text-white hover:underline underline-offset-8 aria-[current=page]:underline decoration-red-400 decoration-2"
+            >
+              {label}
+            </NavLink>
+          ))}
         </div>
-      )}
-    </nav>
+      </nav>
+    </header>
   );
-};
+}

@@ -1,9 +1,10 @@
 ---
 id: 3
 title: "Dream On Brazil: Igniting Purpose and Faith Across Nations"
-date: "June 1, 2025"
+date: "2025-06-01"
 category: "Brazil"
-image: "/DSCF1302.JPG"
+image: "/images/stage.webp"
+summary: "How Dream On works with churches in Brazil through worship nights, youth events and hands-on service."
 ---
 
 At Dream On, we believe in the transformative power of faith and the importance of dreaming big. Our mission is to inspire individuals to discover their God-given purpose and to live it out boldly. One of the ways we bring this vision to life is through our international missions—with Brazil standing as a vibrant center of impact.
@@ -31,8 +32,8 @@ We’ve witnessed countless testimonies from our time in Brazil—salvations, ba
 You don’t have to travel to Brazil to make an impact. Here’s how you can support the mission:
 - 🙏 Pray for our teams, partners, and those we serve.
 - 💵 [Give](/donate) to help fund trips, resources, and outreach events.
-- ✈️ Go by [joining](https://dreamon.gomethod.app/!/) a future Dream On Brazil mission trip.
+- ✈️ [Ask about future mission trips](/missions).
 
-👉 Learn more or get involved at [dreamonbrazil.com](dreamonbrazil.com)
+👉 Learn more or get involved at [Dream On Brazil](https://www.dreamonbrazil.com/).
 
 Together, we’re building a movement of dreamers—across borders, languages, and generations. Let’s keep dreaming big and trusting God for even greater things in Brazil and beyond.

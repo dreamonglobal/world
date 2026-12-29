@@ -1,14 +1,17 @@
-# Apache configuration for Single Page Application (SPA)
-# This ensures all routes serve index.html for client-side routing
+# Each public route has its own HTML, including /blog alongside its photo directory.
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  RewriteOptions AllowNoSlash
+  DirectorySlash Off
+  Options -Indexes
   RewriteBase /
 
-  # Serve index.html for all routes that don't match a file or directory
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^(.*)$ index.html [L]
+  # Serve extensionless links without a DirectorySlash redirect. Unknown URLs stay 404.
+  RewriteCond %{DOCUMENT_ROOT}/$1/index.html -f
+  RewriteRule ^([a-z0-9-]+(?:/[a-z0-9-]+)*)/?$ $1/index.html [L]
 </IfModule>
 
 # Cache static assets for better performance
@@ -34,5 +37,4 @@
   
   # Others
   ExpiresByType application/pdf "access plus 1 month"
-  ExpiresByType application/x-shockwave-flash "access plus 1 month"
 </IfModule>

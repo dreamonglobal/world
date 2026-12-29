@@ -1,205 +1,74 @@
-import { Globe2, Calendar, ExternalLink } from 'lucide-react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-interface Trip {
-  id: string;
-  country: string;
-  flag: string;
-  title: string;
-  date: string;
-  description: string;
-  highlights: string[];
-  cta: string;
-  ctaLink: string;
-  blogLink?: string;
-  external?: boolean;
-  fundingCurrent?: number;
-  fundingGoal?: number;
-}
-
-const upcomingTrips: Trip[] = [
-  {
-    id: 'honduras-2026',
-    country: 'Honduras',
-    flag: '🇭🇳',
-    title: 'Honduras Coffee Missions Trip',
-    date: 'July 2026',
-    description: 'Experience life-changing mission work in Honduras. Serve communities, share the gospel, and be transformed alongside our team.',
-    highlights: [
-      'Community outreach',
-      'Children\'s ministry',
-      'Local church partnership',
-      'Cultural immersion',
-    ],
-    cta: 'Sign Up Now',
-    ctaLink: 'https://dreamon.gomethod.app/!/56456/honduras-coffee-missions-trip',
-    external: true,
-    fundingCurrent: 2000,
-    fundingGoal: 10000,
-  },
-];
-
-export const Missions = () => {
+export function Missions() {
   return (
-    <div className="min-h-screen bg-black text-white pt-24">
-      <div className="container mx-auto px-4">
-        {/* Header */}
-        <div className="text-center mb-16">
-          <h1 className="text-5xl font-bold mb-6">Mission Trips</h1>
-          <p className="text-xl text-zinc-400 max-w-2xl mx-auto">
-            Join us as we take the gospel to the nations. Whether you go, give, or pray — you're part of the mission.
+    <div className="wrap page">
+      <section className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <h1 className="page-title">Mission Trips</h1>
+          <p className="intro">
+            Serve alongside local churches. Our teams lead worship, encourage pastors and help families
+            with practical needs.
           </p>
+          <h2 className="text-2xl font-bold">Planning to go?</h2>
+          <p className="mb-6 mt-3 leading-relaxed text-zinc-300">
+            Check our GoMethod directory for dates and open applications. If you don’t see a trip, tell
+            us where you’d like to serve and when you’re available.
+          </p>
+          <div className="flex flex-wrap gap-4">
+            <a className="btn-primary" href="https://dreamon.gomethod.app/!/">
+              Check trip dates <ExternalLink size={17} />
+            </a>
+            <Link className="btn-outline" to="/contact?topic=missions">
+              Ask about a trip
+            </Link>
+          </div>
         </div>
+        <img
+          src="/images/intro-2.webp"
+          className="aspect-[4/3] w-full rounded-2xl object-cover"
+          alt="A Dream On team member listening to a man in Pakistan"
+        />
+      </section>
 
-        {/* Upcoming Trips */}
-        <section className="mb-20">
-          <h2 className="text-3xl font-bold mb-8 flex items-center gap-3">
-            <Calendar className="w-8 h-8 text-red-500" />
-            Upcoming Trips
-          </h2>
-          
-          <div className="grid gap-8">
-            {upcomingTrips.map((trip) => (
-              <div 
-                key={trip.id}
-                className="bg-zinc-900 rounded-xl p-8 border border-zinc-800 hover:border-zinc-700 transition"
-              >
-                <div className="flex flex-col lg:flex-row lg:items-start gap-6">
-                  <div className="text-6xl">{trip.flag}</div>
-                  <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-3 mb-2">
-                      <h3 className="text-2xl font-bold">{trip.title}</h3>
-                      <span className="bg-red-500/20 text-red-400 px-3 py-1 rounded-full text-sm">
-                        {trip.date}
-                      </span>
-                    </div>
-                    <p className="text-zinc-400 mb-4">{trip.description}</p>
-                    
-                    <div className="flex flex-wrap gap-2 mb-6">
-                      {trip.highlights.map((highlight, idx) => (
-                        <span 
-                          key={idx}
-                          className="bg-zinc-800 px-3 py-1 rounded-full text-sm text-zinc-300"
-                        >
-                          {highlight}
-                        </span>
-                      ))}
-                    </div>
-
-                    {trip.fundingGoal && (
-                      <div className="bg-zinc-800/50 rounded-lg p-4 mb-4">
-                        <div className="flex justify-between items-center mb-2">
-                          <span className="text-sm text-zinc-400">Funding Progress</span>
-                          <span className="text-sm font-semibold">
-                            ${trip.fundingCurrent?.toLocaleString()} of ${trip.fundingGoal.toLocaleString()}
-                          </span>
-                        </div>
-                        <div className="w-full bg-zinc-700 rounded-full h-3 overflow-hidden">
-                          <div 
-                            className="h-full bg-gradient-to-r from-red-500 to-pink-500 rounded-full transition-all duration-500"
-                            style={{ width: `${Math.min(100, ((trip.fundingCurrent || 0) / trip.fundingGoal) * 100)}%` }}
-                          />
-                        </div>
-                        <div className="flex justify-between items-center mt-2">
-                          <span className="text-xs text-zinc-500">
-                            {Math.round(((trip.fundingCurrent || 0) / trip.fundingGoal) * 100)}% funded
-                          </span>
-                          <span className="text-xs text-red-400 font-medium">
-                            ${(trip.fundingGoal - (trip.fundingCurrent || 0)).toLocaleString()} still needed
-                          </span>
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="flex flex-wrap gap-3">
-                      {trip.external ? (
-                        <a
-                          href={trip.ctaLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="bg-gradient-to-r from-red-500 to-pink-500 text-white px-6 py-3 rounded-lg font-semibold hover:from-red-600 hover:to-pink-600 transition inline-flex items-center gap-2"
-                        >
-                          {trip.cta}
-                          <ExternalLink className="w-4 h-4" />
-                        </a>
-                      ) : (
-                        <Link
-                          to={trip.ctaLink}
-                          className="bg-gradient-to-r from-red-500 to-pink-500 text-white px-6 py-3 rounded-lg font-semibold hover:from-red-600 hover:to-pink-600 transition"
-                        >
-                          {trip.cta}
-                        </Link>
-                      )}
-                      {trip.blogLink && (
-                        <Link
-                          to={trip.blogLink}
-                          className="bg-zinc-800 text-white px-6 py-3 rounded-lg font-semibold hover:bg-zinc-700 transition"
-                        >
-                          Learn More
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Ways to Get Involved */}
-        <section className="mb-20">
-          <h2 className="text-3xl font-bold mb-8 flex items-center gap-3">
-            <Globe2 className="w-8 h-8 text-red-500" />
-            Ways to Get Involved
-          </h2>
-          
-          <div className="grid md:grid-cols-3 gap-6">
-            <div className="bg-zinc-900 rounded-xl p-6 text-center">
-              <div className="text-4xl mb-4">✈️</div>
-              <h3 className="text-xl font-bold mb-2">Go</h3>
-              <p className="text-zinc-400">
-                Join a mission trip and experience life-changing ministry firsthand.
-              </p>
-            </div>
-            <div className="bg-zinc-900 rounded-xl p-6 text-center">
-              <div className="text-4xl mb-4">💝</div>
-              <h3 className="text-xl font-bold mb-2">Give</h3>
-              <p className="text-zinc-400">
-                Your generosity sends teams, builds wells, and transforms communities.
-              </p>
-            </div>
-            <div className="bg-zinc-900 rounded-xl p-6 text-center">
-              <div className="text-4xl mb-4">🙏</div>
-              <h3 className="text-xl font-bold mb-2">Pray</h3>
-              <p className="text-zinc-400">
-                Cover our teams in prayer for safety, favor, and eternal fruit.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section className="text-center py-12">
-          <h2 className="text-3xl font-bold mb-4">Ready to Make an Impact?</h2>
-          <p className="text-zinc-400 mb-8 max-w-xl mx-auto">
-            Whether you join us on the ground or support from home, you're part of something eternal.
-          </p>
-          <div className="flex justify-center gap-4 flex-wrap">
-            <Link
-              to="/donate"
-              className="bg-gradient-to-r from-red-500 to-pink-500 text-white px-8 py-4 rounded-lg font-semibold hover:from-red-600 hover:to-pink-600 transition"
-            >
-              Give Now
-            </Link>
-            <Link
-              to="/contact"
-              className="bg-white text-black px-8 py-4 rounded-lg font-semibold hover:bg-zinc-200 transition"
-            >
-              Contact Us
-            </Link>
-          </div>
-        </section>
-      </div>
+      <section className="mt-16 border-t border-zinc-800 pt-12">
+        <h2 className="section-title">Stories from the field</h2>
+        <div className="mt-8 grid gap-8 md:grid-cols-2">
+          <Link to="/blog/grateful-for-pakistan-believing-for-brazil" className="group">
+            <img
+              src="/pakistan-mission.jpg"
+              className="mb-4 aspect-[2] w-full rounded-xl object-cover"
+              loading="lazy"
+              alt="An evening gathering on a street in Karachi"
+            />
+            <h3 className="inline-flex items-center gap-3 text-xl font-semibold group-hover:underline">
+              Prayer and outreach in Pakistan <ArrowRight className="shrink-0 text-red-400" />
+            </h3>
+          </Link>
+          <Link to="/blog/hope-in-honduras" className="group">
+            <img
+              src="/hope-in-honduras.jpg"
+              className="mb-4 aspect-[2] w-full rounded-xl object-cover"
+              loading="lazy"
+              alt="Two children smiling in Honduras"
+            />
+            <h3 className="inline-flex items-center gap-3 text-xl font-semibold group-hover:underline">
+              Serving families in Honduras <ArrowRight className="shrink-0 text-red-400" />
+            </h3>
+          </Link>
+        </div>
+      </section>
+      <section className="mt-16 max-w-2xl">
+        <h2 className="section-title">Support a team from home</h2>
+        <p className="mt-4 mb-6 text-lg leading-relaxed text-zinc-300">
+          Pray for our teams as they travel and for the pastors who serve their communities year-round.
+          Gifts to Dream On help support mission trips, local outreach and evangelism.
+        </p>
+        <Link className="text-link" to="/donate">
+          Give to Dream On <ArrowRight size={18} />
+        </Link>
+      </section>
     </div>
   );
-};
+}
