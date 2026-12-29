@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { CampaignCards } from '../components/CampaignCards';
 import { GlobalImpact } from '../components/GlobalImpact';
 import { NewsletterSignup } from '../components/NewsletterSignup';
-import { campaigns, crusades, impactDate } from '../campaigns';
+import { campaigns, crusades } from '../campaigns';
 
 const team = [
   {
@@ -98,26 +98,23 @@ export function Home() {
         </div>
       </section>
 
-      <section
-        aria-label={`Impact reported in ${impactDate}`}
-        className="border-y border-white/10 bg-black"
-      >
-        <div className="wrap grid grid-cols-2 gap-y-8 pt-8 sm:grid-cols-4 sm:pt-10">
-          {[campaigns[1], campaigns[0], campaigns[2], { title: 'Crusades', current: crusades }].map(
-            (item) => (
-              <div
-                key={item.title}
-                className="text-center even:border-l border-zinc-700 sm:[&:not(:first-child)]:border-l"
-              >
-                <p className="text-3xl font-bold tracking-tight sm:text-4xl">
-                  {item.current.toLocaleString('en-US')}
-                </p>
-                <p className="mt-2 text-sm text-zinc-300">{item.title}</p>
-              </div>
-            ),
-          )}
+      <section aria-label="Our impact" className="border-y border-white/10 bg-black">
+        <div className="wrap grid grid-cols-2 gap-y-8 py-8 sm:grid-cols-4 sm:py-10">
+          {[campaigns[1], campaigns[0], campaigns[2], crusades].map((item) => (
+            <div
+              key={item.title}
+              className="text-center even:border-l border-zinc-700 sm:[&:not(:first-child)]:border-l"
+            >
+              <p className="text-3xl font-bold tracking-tight sm:text-4xl">
+                {item.current.toLocaleString('en-US')}
+              </p>
+              <p className="mt-2 text-sm text-zinc-300">{item.title}</p>
+              <p className="mt-1 text-xs text-zinc-400">
+                <span className="sr-only">Reported in </span>{item.reportedIn}
+              </p>
+            </div>
+          ))}
         </div>
-        <p className="mt-5 pb-6 text-center text-sm text-zinc-400">Impact reported in {impactDate}</p>
       </section>
 
       <section
