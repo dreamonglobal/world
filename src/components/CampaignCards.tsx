@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { campaigns, impactDate, progress, type Campaign } from '../campaigns';
+import { campaigns, progress, type Campaign } from '../campaigns';
 
 export function CampaignProgress({ campaign }: { campaign: Campaign }) {
   const percent = progress(campaign);
@@ -15,7 +15,7 @@ export function CampaignProgress({ campaign }: { campaign: Campaign }) {
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-zinc-700">
         <div className="h-full bg-red-500" style={{ width: `${Math.min(percent, 100)}%` }} />
       </div>
-      <p className="mt-3 text-xs text-zinc-400">Reported in {impactDate}</p>
+      <p className="mt-3 text-xs text-zinc-400">Reported in {campaign.reportedIn}</p>
     </div>
   );
 }

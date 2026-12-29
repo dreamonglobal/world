@@ -1,6 +1,4 @@
-// Last reported in the June 16, 2026 impact update. Keep every display in sync.
-export const impactDate = 'June 2026';
-export const crusades = 12;
+export const crusades = { title: 'Crusades', current: 12, reportedIn: 'June 2026' };
 
 export const campaigns = [
   {
@@ -9,6 +7,7 @@ export const campaigns = [
     image: '/church-building.jpg',
     alt: 'A church taking shape under a new roof frame',
     current: 7,
+    reportedIn: 'June 2026',
     goal: 100,
     cost: '$7,000',
     unit: 'church',
@@ -26,6 +25,7 @@ export const campaigns = [
     image: '/images/brazil-crowd.webp',
     alt: 'An outdoor crowd gathered for a Dream On event in Brazil',
     current: 285000,
+    reportedIn: 'June 2026',
     goal: 1000000,
     cost: '$20,000',
     unit: 'crusade',
@@ -42,7 +42,8 @@ export const campaigns = [
     title: 'Water Wells',
     image: '/pakistan-well.jpg',
     alt: 'A hand pump and well platform in a village in Pakistan',
-    current: 5,
+    current: 12,
+    reportedIn: 'December 2026',
     goal: 200,
     cost: '$500',
     unit: 'well',
